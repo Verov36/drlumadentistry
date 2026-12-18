@@ -8,6 +8,9 @@
  *    JavaScript see the real page text. src/main.tsx then hydrates it.
  * 3. Writes dist/404.html, which Vercel serves (with a 404 status) for any
  *    address that doesn't exist.
+ * 4. Writes one static page per service (src/servicePages.ts) as
+ *    dist/<slug>.html, served at /<slug> thanks to "cleanUrls" in vercel.json,
+ *    and checks that public/sitemap.xml lists every one of them.
  *
  * The build fails loudly if any step goes wrong, so a deploy never ships an
  * empty page by accident.
@@ -34,7 +37,7 @@ await build({
 });
 
 try {
-  const { renderApp, renderNotFound } = await import(pathToFileURL(path.join(ssrDir, "entry-server.js")).href);
+  const { renderApp, renderNotFound, renderServicePages } = await import(pathToFileURL(path.join(ssrDir, "entry-server.js")).href);
 
   // ── Home page ────────────────────────────────────────────────
   const indexPath = path.join(distDir, "index.html");
@@ -76,7 +79,37 @@ try {
 `;
   await writeFile(path.join(distDir, "404.html"), notFoundHtml);
 
-  console.log(`prerender: dist/index.html (${(appHtml.length / 1024).toFixed(0)} KB of page markup), dist/404.html`);
+  // ── Service pages ────────────────────────────────────────────
+  const skipLinkStyle = template.match(/<style>\s*\.figma-bypass-link[\s\S]*?<\/style>/)?.[0] ?? "";
+  const sitemap = await readFile(path.join(distDir, "sitemap.xml"), "utf8");
+  const pages = renderServicePages();
+  for (const page of pages) {
+    if (!sitemap.includes(`<loc>https://www.drluma.com/${page.slug}</loc>`)) {
+      throw new Error(`public/sitemap.xml is missing https://www.drluma.com/${page.slug}`);
+    }
+    const html = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#162b50" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="${fonts}" />
+    ${stylesheets.join("\n    ")}
+    ${skipLinkStyle}
+    ${page.head}
+  </head>
+  <body>
+    ${page.body}
+  </body>
+</html>
+`;
+    await writeFile(path.join(distDir, `${page.slug}.html`), html);
+  }
+
+  console.log(`prerender: dist/index.html (${(appHtml.length / 1024).toFixed(0)} KB of page markup), dist/404.html, ${pages.length} service pages`);
 } finally {
   await rm(ssrDir, { recursive: true, force: true });
 }

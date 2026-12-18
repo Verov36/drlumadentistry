@@ -63,28 +63,16 @@ import philipsZoomImg from "./imports/philips-zoom.jpg";
 import iteroWandImg from "./imports/itero-lumina-wand.jpg";
 import invisalignSmileImg from "./imports/invisalign-smile.jpg";
 import viveraImg from "./imports/vivera-provider.jpg";
+import {
+  PHONE, FAX, EMAIL, ADDRESS, GOOGLE_PLACE_ID, GOOGLE_LISTING_URL, GOOGLE_WRITE_REVIEW_URL, GOOGLE_RATING_FALLBACK, GOOGLE_REVIEW_COUNT_FALLBACK, FACEBOOK_PAGE_URL, FACEBOOK_REVIEWS_URL, MAPS_URL, MAPS_EMBED_URL, pillars, cosmeticServices, preventiveServices, technology, steps, faqs,
+} from "./content";
+import { servicePages, servicePageFor } from "./servicePages";
 import privacyPdf from "./imports/Notice_of_Privacy_Practices_2026.pdf?url";
 import grievanceDocx from "./imports/1557_notice_and_grievance_policy.docx?url";
 
 /* ── Constants ────────────────────────────────────────────── */
 /* When this copy of the site was built; the browser swaps in today's date after load. */
 const BUILD_DATE = new Date(__BUILD_TIME__);
-const PHONE   = "757-430-2600";
-const FAX     = "757-460-2600";
-const EMAIL   = "dora@drluma.com";
-const ADDRESS = "1244 Perimeter Pkwy, Suite 444, Virginia Beach, VA 23454";
-/* Google Business Profile — "Dr. Evelyn E. Luma, DDS, PLC" */
-const GOOGLE_PLACE_ID  = "ChIJf_6--JTBuokRzP4vNAnSwwk";
-const GOOGLE_LISTING_URL = `https://www.google.com/maps/place/?q=place_id:${GOOGLE_PLACE_ID}`;
-const GOOGLE_WRITE_REVIEW_URL = `https://search.google.com/local/writereview?placeid=${GOOGLE_PLACE_ID}`;
-/* Shown until the live reviews API is configured; the API overrides these. */
-const GOOGLE_RATING_FALLBACK = 4.9;
-const GOOGLE_REVIEW_COUNT_FALLBACK = 543;
-/* Add the practice's Facebook Page URL to show the Facebook review button. */
-const FACEBOOK_PAGE_URL: string = "";
-
-const MAPS_URL = GOOGLE_LISTING_URL;
-const MAPS_EMBED_URL = "https://www.google.com/maps?q=" + encodeURIComponent(ADDRESS) + "&z=15&output=embed";
 
 /*
  * HERO PHOTO STRIPS — the practice's own office photography, shown as two rows
@@ -142,34 +130,8 @@ const stats = [
   { value: "Same-Day",  label: "Emergency Care"         },
 ];
 
-const pillars = [
-  { title: "High Standards",       desc: "Comprehensive treatment planning and emergency care — restoring your smile using conservative, state-of-the-art procedures." },
-  { title: "Education & Prevention", desc: "Dental health care, not just disease care. Every visit includes exams, cancer screenings, and home hygiene guidance." },
-  { title: "Uncompromising Safety", desc: "All sterilization and infection control protocols follow current ADA, OSHA, and CDC standards — every visit, every time." },
-  { title: "Continuing Expertise",  desc: "Our full team attends dental lectures, conventions, and continuing education to stay at the forefront of modern dentistry." },
-];
 
-const cosmeticServices = [
-  { emoji: "⬡", title: "Dental Implant Restoration", desc: "Custom crowns, bridges, and implant-supported dentures secured to your dental implants — restoring full chewing function and a natural, permanent-looking smile after tooth loss." },
-  { emoji: "◇", title: "Composite Fillings",     desc: "Tooth-colored fillings matched to your teeth. Used for decay, chips, cracks, or closing gaps — completed in a single appointment." },
-  { emoji: "◉", title: "Porcelain Crowns",       desc: "Natural-looking crowns that restore strength and appearance to damaged or weakened teeth — including BruxZir® solid zirconia crowns for patients who grind, virtually unbreakable with lifelike translucency." },
-  { emoji: "◆", title: "Porcelain Veneers",      desc: "Thin, custom-shaded porcelain shells bonded to the front of your teeth to correct chips, gaps, discoloration, and uneven shape — a conservative route to a brand-new smile." },
-  { emoji: "▲", title: "Porcelain Bridges",      desc: "Fixed restorations that fill gaps from missing teeth, anchored to neighboring teeth for a stable, natural-looking result." },
-  { emoji: "◈", title: "Empress® Restorations",  desc: "All-ceramic restorations with exceptional esthetics and strength for front and back teeth with lifelike translucency." },
-  { emoji: "⊕", title: "Inlays & Onlays",        desc: "Conservative alternatives to full crowns — custom-fabricated to repair moderate decay while preserving natural tooth structure." },
-  { emoji: "◎", title: "Dentures & Partials",    desc: "Full and partial dentures custom-fitted to restore your smile, function, and confidence after tooth loss." },
-];
 
-const preventiveServices = [
-  { emoji: "✦", title: "Invisalign®",             desc: "Straighten teeth discreetly with clear aligners. No wires, no brackets — gradual, comfortable alignment on your schedule." },
-  { emoji: "◉", title: "Philips Zoom! Whitening", desc: "In-office whitening up to 8 shades brighter in a single visit. Safe, fast, and professionally monitored." },
-  { emoji: "◈", title: "Comprehensive Exams",     desc: "Full diagnostic x-rays, oral cancer screening (face, neck, lips, tongue, throat, tissues, gums), gum eval, and decay check." },
-  { emoji: "⬡", title: "Professional Cleanings",  desc: "Performed by our Registered Dental Hygienists — calculus and tartar removal, plaque removal, and professional polishing." },
-  { emoji: "◇", title: "Digital X-Rays",          desc: "Low-radiation digital imaging with instant results. Full-mouth series for new patients; annual or biannual bite-wings detect decay, bone loss, abscesses, and more." },
-  { emoji: "▲", title: "Fluoride Treatments",     desc: "Dr. Luma recommends fluoride for all of her patients, not just children. Topical and systemic treatments strengthen enamel and guard against decay — especially for exposed roots or high decay risk." },
-  { emoji: "⊕", title: "Periodontal Disease Care",desc: "Diagnosis, treatment, and long-term maintenance for gum disease. We address the mouth-body connection: diabetes, heart disease, and more." },
-  { emoji: "◎", title: "Orthodontics",            desc: "Invisalign®, Vivera™ retainers, and malocclusion correction. Straight teeth are healthier teeth for patients of all ages." },
-];
 
 /*
  * TEAM PHOTOS — add a `photo` to any member to replace the initials monogram:
@@ -413,36 +375,8 @@ const tickerItems = [
   "CareCredit Accepted", "25 Years of Experience",
 ];
 
-/* Visible FAQ — keep in sync with the FAQPage JSON-LD in index.html */
-const faqs = [
-  { q: "Is Dr. Luma accepting new patients in Virginia Beach?",
-    a: "Yes! Atlantic Dental Care welcomes new patients. Call 757-430-2600 or book online. Same-day appointments are often available." },
-  { q: "What dental services does Atlantic Dental Care offer?",
-    a: "We offer dental implant restoration, Invisalign, Philips Zoom whitening, porcelain veneers, crowns and bridges, composite fillings, dentures, BruxZir crowns, inlays and onlays, cleanings, exams, fluoride treatments, periodontal disease treatment, and more." },
-  { q: "Does Dr. Luma recommend fluoride for adults?",
-    a: "Yes. Dr. Luma recommends fluoride for all of her patients, not just children. Professional fluoride strengthens enamel and helps prevent decay, especially for patients with exposed roots, dry mouth, or a history of cavities." },
-  { q: "What technology does Atlantic Dental Care use?",
-    a: "Our Virginia Beach office uses laser treatments, digital x-rays, and intraoral cameras, so you can see exactly what our team sees and understand every recommendation." },
-  { q: "Does Dr. Luma accept CareCredit?",
-    a: "Yes, Atlantic Dental Care accepts CareCredit financing, making it easy to get the care you need without delay." },
-  { q: "What are the office hours?",
-    a: "The office is open Monday through Thursday, 8:30 AM to 5:30 PM. The office is closed Friday through Sunday." },
-  { q: "Where is Atlantic Dental Care located?",
-    a: "We are located at 1244 Perimeter Pkwy, Suite 444, Virginia Beach, VA 23454." },
-];
 
-const technology = [
-  { emoji: "✧", title: "Laser Treatments",  desc: "Precise, gentle laser dentistry for soft-tissue procedures — less bleeding, less discomfort, and faster healing than traditional methods." },
-  { emoji: "◫", title: "Digital X-Rays",    desc: "Instant, high-resolution images with a fraction of the radiation of film x-rays — easy to enlarge and review together chairside." },
-  { emoji: "◉", title: "Intraoral Cameras", desc: "A tiny camera shows you exactly what our team sees inside your mouth, on screen, in real time — so you understand every recommendation." },
-  { emoji: "◈", title: "iTero™ Lumina 3D Scanner", desc: "Digital impressions in minutes with a small wand instead of goopy trays. The scan builds a 3D model of your teeth and drives your Invisalign® plan." },
-];
 
-const steps = [
-  { n: "01", title: "Book Online",  desc: "Fill out our quick form — takes 90 seconds." },
-  { n: "02", title: "We Confirm",   desc: "Our team calls within one business day."       },
-  { n: "03", title: "Come In",      desc: "Relax. We handle everything from there."       },
-];
 
 /* ── Component ────────────────────────────────────────────── */
 export default function App() {
@@ -625,7 +559,7 @@ export default function App() {
 
             {/* Facebook */}
             <a
-              href="https://www.facebook.com/profile.php?id=100063797662154"
+              href={FACEBOOK_PAGE_URL}
               target="_blank" rel="noopener noreferrer"
               aria-label="Atlantic Dental Care on Facebook"
               title="Visit us on Facebook"
@@ -679,7 +613,7 @@ export default function App() {
           ))}
           <a href={`tel:${PHONE}`} style={{ color: "var(--green-muted)", fontWeight: 700, fontSize: 16, textDecoration: "none" }}>{PHONE}</a>
           <div style={{ display: "flex", gap: "0.75rem", paddingTop: "0.25rem" }}>
-            <a href="https://www.facebook.com/profile.php?id=100063797662154" target="_blank" rel="noopener noreferrer"
+            <a href={FACEBOOK_PAGE_URL} target="_blank" rel="noopener noreferrer"
               style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "rgba(255,255,255,0.7)", fontSize: 13, textDecoration: "none", fontWeight: 500 }}>
               <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#1877F2" d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.491 0-1.956.93-1.956 1.886v2.268h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
               Facebook
@@ -844,7 +778,12 @@ export default function App() {
                 <span style={{ fontSize: 20, color: "var(--green)", display: "block", marginBottom: "0.875rem" }}>{svc.emoji}</span>
                 <h3 style={{ fontWeight: 700, fontSize: 14, color: "var(--ink)", marginBottom: "0.5rem" }}>{svc.title}</h3>
                 <p style={{ fontSize: 13, color: "var(--mist)", lineHeight: 1.65, fontWeight: 300, marginBottom: "0.875rem" }}>{svc.desc}</p>
-                <a href="#book" style={{ fontSize: 12, color: "var(--green)", textDecoration: "none", fontWeight: 700, letterSpacing: "0.04em" }}>Book This →</a>
+                <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
+                  <a href="#book" style={{ fontSize: 12, color: "var(--green)", textDecoration: "none", fontWeight: 700, letterSpacing: "0.04em" }}>Book This →</a>
+                  {servicePageFor[svc.title] && (
+                    <a href={servicePageFor[svc.title]} style={{ fontSize: 12, color: "var(--ink)", textDecoration: "none", fontWeight: 700, letterSpacing: "0.04em" }}>Learn more<span className="sr-only"> about {svc.title}</span></a>
+                  )}
+                </div>
               </article>
             ))}
           </div>
@@ -1176,6 +1115,7 @@ export default function App() {
               </div>
               <div className="rv" style={motionDelay(0.45)}>
                 <a href="#book" className="btn-green">Book an Invisalign Consult →</a>
+                <a href="/invisalign-virginia-beach" style={{ display: "inline-block", marginLeft: "1.25rem", color: "var(--ink)", fontWeight: 700, fontSize: 14 }}>Learn more about Invisalign®</a>
               </div>
             </div>
           </div>
@@ -1365,7 +1305,7 @@ export default function App() {
             </a>
             {FACEBOOK_PAGE_URL && (
             <a
-              href={`${FACEBOOK_PAGE_URL.replace(/\/$/, "")}/reviews`}
+              href={FACEBOOK_REVIEWS_URL}
               target="_blank"
               rel="noopener noreferrer"
               style={{ display: "flex", alignItems: "center", gap: 8, color: "#1877F2", fontWeight: 700, fontSize: 13, textDecoration: "none", border: "1px solid #1877F2", padding: "0.625rem 1.25rem", borderRadius: 2 }}
@@ -1779,9 +1719,10 @@ export default function App() {
             {/* Services */}
             <div>
               <p style={{ color: "rgba(255,255,255,0.28)", fontSize: 10, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: "1rem" }}>Services</p>
-              {["Dental Implant Restoration","Invisalign®","Zoom! Whitening","Porcelain Veneers","Porcelain Crowns","Cleanings & Exams","Periodontal Care"].map(s => (
-                <a key={s} href="#services" style={{ display: "block", color: "rgba(255,255,255,0.42)", fontSize: 13, textDecoration: "none", marginBottom: "0.5rem" }}>{s}</a>
+              {servicePages.map(p => (
+                <a key={p.slug} href={`/${p.slug}`} style={{ display: "block", color: "rgba(255,255,255,0.42)", fontSize: 13, textDecoration: "none", marginBottom: "0.5rem" }}>{p.name}</a>
               ))}
+              <a href="#services" style={{ display: "block", color: "rgba(255,255,255,0.42)", fontSize: 13, textDecoration: "none", marginBottom: "0.5rem" }}>All services</a>
             </div>
 
             {/* Office */}
