@@ -22,7 +22,6 @@
 
     <!-- ── Primary SEO ── -->
     <meta name="description" content="Dr. Evelyn Luma DDS in Virginia Beach, VA — personalized, gentle dental care including dental implant restoration, Invisalign, Zoom! whitening, laser dentistry, cosmetic & preventive care. 25 years of experience. New patients welcome. Call 757-430-2600." />
-    <meta name="keywords" content="dentist Virginia Beach, Virginia Beach dentist, dental implant restoration Virginia Beach, laser dentistry Virginia Beach, Invisalign Virginia Beach, teeth whitening Virginia Beach, cosmetic dentist Virginia Beach, emergency dentist Virginia Beach, Dr Evelyn Luma, Atlantic Dental Care, family dentist Hampton Roads, dentist 23454, Perimeter Pkwy dentist" />
     <meta name="author" content="Dr. Evelyn E. Luma, DDS" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.drluma.com/" />
@@ -56,6 +55,7 @@
     {
       "@context": "https://schema.org",
       "@type": "Dentist",
+      "@id": "https://www.drluma.com/#dentist",
       "name": "Dr. Evelyn E. Luma, DDS, PLC",
       "alternateName": ["Atlantic Dental Care", "Dr. Luma DDS"],
       "url": "https://www.drluma.com",
@@ -113,34 +113,24 @@
         ]
       },
       "employee": {
-        "@type": "Physician",
+        "@type": "Person",
+        "@id": "https://www.drluma.com/#dr-luma",
         "name": "Dr. Evelyn E. Luma",
-        "jobTitle": "Doctor of Dental Surgery",
+        "honorificSuffix": "DDS",
+        "jobTitle": "Dentist",
         "alumniOf": [
           { "@type": "CollegeOrUniversity", "name": "Meharry Medical College" },
           { "@type": "CollegeOrUniversity", "name": "Southwestern Oklahoma State University" }
+        ],
+        "memberOf": [
+          { "@type": "Organization", "name": "American Dental Association" },
+          { "@type": "Organization", "name": "Virginia Dental Association" },
+          { "@type": "Organization", "name": "Tidewater Dental Association" }
         ]
       },
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "4.9",
-        "reviewCount": "543"
-      },
       "sameAs": [
-        "https://www.google.com/maps/place/?q=place_id:ChIJf_6--JTBuokRzP4vNAnSwwk"
-      ]
-    }
-    </script>
-
-    <!-- ── JSON-LD: BreadcrumbList ── -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.drluma.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Services", "item": "https://www.drluma.com/#services" },
-        { "@type": "ListItem", "position": 3, "name": "Book Appointment", "item": "https://www.drluma.com/#book" }
+        "https://www.google.com/maps/place/?q=place_id:ChIJf_6--JTBuokRzP4vNAnSwwk",
+        "https://www.facebook.com/profile.php?id=100063797662154"
       ]
     }
     </script>

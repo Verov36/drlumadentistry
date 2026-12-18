@@ -9,6 +9,8 @@ import { StrictMode } from "react";
 import { renderToString, renderToStaticMarkup } from "react-dom/server";
 import App from "./App";
 import NotFound from "./NotFound";
+import ServicePage, { servicePageHead } from "./ServicePage";
+import { servicePages } from "./servicePages";
 
 /** The home page, rendered so the client can hydrate it. */
 export function renderApp(): string {
@@ -22,4 +24,13 @@ export function renderApp(): string {
 /** The 404 page: plain HTML, no client JavaScript needed. */
 export function renderNotFound(): string {
   return renderToStaticMarkup(<NotFound />);
+}
+
+/** Every service page: its URL slug, <head> tags and static body markup. */
+export function renderServicePages(): { slug: string; head: string; body: string }[] {
+  return servicePages.map(page => ({
+    slug: page.slug,
+    head: servicePageHead(page),
+    body: renderToStaticMarkup(<ServicePage page={page} />),
+  }));
 }
