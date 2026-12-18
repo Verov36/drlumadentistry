@@ -189,6 +189,16 @@
       ]
     }
     </script>
+    <script>
+      // The page text is prerendered into #root. Turn on the reveal animations
+      // (html.motion in src/index.css) before first paint, so prerendered
+      // sections don't show and then blink out when the app script starts.
+      // Visitors and crawlers without JavaScript never run this and get the
+      // static page. src/motion.tsx adds the same class when it starts.
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("motion");
+      }
+    </script>
     <!-- Google Translate -->
     <script>
       function googleTranslateElementInit() {

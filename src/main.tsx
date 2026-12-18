@@ -6,8 +6,17 @@ import './index.css'
 
 initAnalytics()
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')!
+const app = (
   <React.StrictMode>
     <App />
-  </React.StrictMode>,
+  </React.StrictMode>
 )
+
+// Production builds ship the page already rendered (scripts/prerender.mjs),
+// so attach to that markup. The dev server serves an empty #root.
+if (root.hasChildNodes()) {
+  ReactDOM.hydrateRoot(root, app)
+} else {
+  ReactDOM.createRoot(root).render(app)
+}

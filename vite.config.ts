@@ -9,12 +9,18 @@ import siteConfiguration from './.figma/make/site.json'
 export default defineConfig(({ mode }) => {
   // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
   const emitSourcemaps = mode === 'development'
+  const buildTime = process.env.BUILD_TIME ?? new Date().toISOString()
 
   return {
     base: process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL}/` : '/',
     build: {
       sourcemap: emitSourcemaps ? 'inline' : false,
       minify: !emitSourcemaps,
+    },
+    define: {
+      // Shared by the client bundle and the prerender bundle (scripts/prerender.mjs)
+      // so both render the same footer year. See BUILD_DATE in src/App.tsx.
+      __BUILD_TIME__: JSON.stringify(buildTime),
     },
     plugins: [
       react(),

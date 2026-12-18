@@ -67,6 +67,8 @@ import privacyPdf from "./imports/Notice_of_Privacy_Practices_2026.pdf?url";
 import grievanceDocx from "./imports/1557_notice_and_grievance_policy.docx?url";
 
 /* ── Constants ────────────────────────────────────────────── */
+/* When this copy of the site was built; the browser swaps in today's date after load. */
+const BUILD_DATE = new Date(__BUILD_TIME__);
 const PHONE   = "757-430-2600";
 const FAX     = "757-460-2600";
 const EMAIL   = "dora@drluma.com";
@@ -378,7 +380,9 @@ function Stat({ value, label, delay }: { value: string; label: string; delay: nu
   const target = m ? parseFloat(m[1]!.replace(/,/g, "")) : NaN;
   const suffix = m ? m[2]! : "";
   const decimals = m && m[1]!.includes(".") ? 1 : 0;
-  const [n, setN] = useState(0);
+  // Start at the real value so the prerendered HTML (and no-JS visitors) show
+  // "2,000+", not "0+"; the count-up animation restarts from 0 after load.
+  const [n, setN] = useState(Number.isNaN(target) ? 0 : target);
   useEffect(() => {
     if (Number.isNaN(target)) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setN(target); return; }
@@ -467,6 +471,12 @@ export default function App() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [form, setForm] = useState({ name:"", phone:"", email:"", service:"", date:"", note:"" });
+
+  // Today's date, read in the browser after load. The page is prerendered at
+  // build time, so anything date-based must not be computed during render
+  // (it would be frozen at the build date and clash with hydration).
+  const [today, setToday] = useState<Date | null>(null);
+  useEffect(() => { setToday(new Date()); }, []);
 
   const { reviews: displayReviews, loading: reviewsLoading, configured, summary } = useReviews(6);
   const googleRating = summary?.rating ?? GOOGLE_RATING_FALLBACK;
@@ -1419,6 +1429,11 @@ export default function App() {
                   </div>
                 ))}
               </div>
+              {/* TODO(Chris): this date comes from the original 2016 Section 1557 notice and
+                  hasn't been confirmed since. Get Dora's current nondiscrimination notice, then
+                  update this date (and swap in her copy of
+                  src/imports/1557_notice_and_grievance_policy.docx if it differs). Don't change
+                  the date without her current version in hand. */}
               <p style={{ color: "rgba(255,255,255,0.35)", fontSize: 11, marginTop: "1.25rem" }}>Policy dated: October 16, 2016</p>
             </div>
 
@@ -1687,7 +1702,7 @@ export default function App() {
                     </div>
                     <div>
                       <label className="field-label" htmlFor="date">Preferred Date</label>
-                      <input id="date" className="field" type="date" name="date" value={form.date} onChange={handleChange} min={new Date().toISOString().split("T")[0]} />
+                      <input id="date" className="field" type="date" name="date" value={form.date} onChange={handleChange} min={today ? today.toISOString().split("T")[0] : undefined} />
                     </div>
                   </div>
 
@@ -1805,7 +1820,7 @@ export default function App() {
 
           <div style={{ borderTop: "1px solid rgba(255,255,255,0.07)", paddingTop: "1.375rem", textAlign: "center" }}>
             <p style={{ color: "rgba(255,255,255,0.18)", fontSize: 11, lineHeight: 1.65 }}>
-              © {new Date().getFullYear()} Atlantic Dental Care, PLC / Evelyn Luma DDS PLLC · 1244 Perimeter Pkwy Suite 444, Virginia Beach, VA 23454<br />
+              © {(today ?? BUILD_DATE).getFullYear()} Atlantic Dental Care, PLC / Evelyn Luma DDS PLLC · 1244 Perimeter Pkwy Suite 444, Virginia Beach, VA 23454<br />
               Serving Virginia Beach, Chesapeake, Norfolk &amp; all of Hampton Roads · All content protected by copyright. Reproduction strictly prohibited.
             </p>
           </div>
