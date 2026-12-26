@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useReviews } from "./hooks/useReviews";
-import { track } from "./analytics";
+import { track, analyticsConfigured, getAnalyticsChoice, hasGlobalPrivacyControl, setAnalyticsChoice } from "./analytics";
 import { useScrollMotion, Cursor } from "./motion";
 import type { Review } from "./hooks/useReviews";
 import logoImg from "./imports/logo.jpeg";
@@ -379,6 +379,30 @@ const tickerItems = [
 
 
 /* ── Component ────────────────────────────────────────────── */
+/* Cookie notice: Google Analytics stays off until the visitor accepts. Shown only
+   when a GA4 id is configured and no choice has been made yet. */
+function AnalyticsNotice() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (analyticsConfigured && getAnalyticsChoice() === null && !hasGlobalPrivacyControl()) setShow(true);
+  }, []);
+  if (!show) return null;
+  const choose = (choice: "granted" | "denied") => { setAnalyticsChoice(choice); setShow(false); };
+  const btn: React.CSSProperties = { fontSize: 13, fontWeight: 700, padding: "0.625rem 1.125rem", borderRadius: 2, cursor: "pointer" };
+  return (
+    <div role="region" aria-label="Cookie notice" style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 1000, background: "#10203c", borderTop: "1px solid rgba(255,255,255,0.18)", padding: "0.875rem 1rem" }}>
+      <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem" }}>
+        <p style={{ color: "#fff", fontSize: 13, lineHeight: 1.5, flex: "1 1 260px", margin: 0 }}>
+          May we use Google Analytics to count visits to this website? It stays off unless you accept.{" "}
+          <a href="#website-privacy" style={{ color: "#fff", textDecoration: "underline" }}>Website privacy notice</a>
+        </p>
+        <button type="button" onClick={() => choose("denied")} style={{ ...btn, background: "transparent", color: "#fff", border: "1px solid rgba(255,255,255,0.6)" }}>Decline</button>
+        <button type="button" onClick={() => choose("granted")} style={{ ...btn, background: "#fff", color: "#10203c", border: "1px solid #fff" }}>Accept</button>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [scrolled,   setScrolled]   = useState(false);
   const [menuOpen,   setMenuOpen]   = useState(false);
@@ -1404,6 +1428,28 @@ export default function App() {
             </p>
           </div>
 
+          {/* Website privacy & terms */}
+          <div id="website-privacy" style={{ marginTop: 2, background: "rgba(255,255,255,0.04)", padding: "1.75rem 2.25rem" }}>
+            <h4 className="serif" style={{ color: "#fff", fontSize: 18, marginBottom: "0.75rem" }}>Website Privacy &amp; Terms of Use</h4>
+            <div style={{ color: "rgba(255,255,255,0.62)", fontSize: 13, lineHeight: 1.7, display: "grid", gap: "0.75rem" }}>
+              <p>
+                <strong style={{ color: "rgba(255,255,255,0.85)" }}>What this website collects.</strong> When you send an appointment request we receive what you enter: your name, phone number, email, the service you chose, your preferred date and any note. It is delivered to our front desk by email and used only to contact you and schedule your visit. We do not sell it. Please do not send detailed medical information through the form.
+              </p>
+              <p>
+                <strong style={{ color: "rgba(255,255,255,0.85)" }}>Your health information.</strong> How we use and protect patient health information is described in our Notice of Privacy Practices, linked below.
+              </p>
+              <p>
+                <strong style={{ color: "rgba(255,255,255,0.85)" }}>Cookies and other companies.</strong> Visitor statistics (Google Analytics), where used, load only if you accept them in the cookie notice. The map is provided by Google, and choosing a language loads Google Translate; those services receive your IP address when they load. Our hosting provider keeps standard technical logs.
+              </p>
+              <p>
+                <strong style={{ color: "rgba(255,255,255,0.85)" }}>Terms of use.</strong> This website gives general information about our practice and dental care. It is not medical advice and does not create a dentist–patient relationship. An appointment request is confirmed only when our office confirms it with you. Photos marked as illustrative are examples, and individual results vary. In a dental emergency call our office; for a life-threatening emergency call 911.
+              </p>
+              <p>
+                <strong style={{ color: "rgba(255,255,255,0.85)" }}>Questions.</strong> Call <a href={`tel:${PHONE}`} style={{ color: "var(--green-muted)" }}>{PHONE}</a> to ask what we hold about you, to correct it, or to have a website request deleted.
+              </p>
+            </div>
+          </div>
+
           {/* Official documents — clickable */}
           <div style={{ marginTop: 2, background: "rgba(255,255,255,0.04)", padding: "1.75rem 2.25rem" }}>
             <h4 className="serif" style={{ color: "#fff", fontSize: 18, marginBottom: "0.375rem" }}>Official Practice Documents</h4>
@@ -1651,6 +1697,12 @@ export default function App() {
                     <textarea id="note" className="field" name="note" value={form.note} onChange={handleChange} rows={3} placeholder="Insurance questions, concerns, or anything else we should know…" style={{ resize: "none" }} />
                   </div>
 
+                  <p style={{ fontSize: 12, color: "var(--pebble)", lineHeight: 1.55, marginBottom: "1rem" }}>
+                    Please don't include detailed medical information here; we'll go over that privately when we call.
+                    By sending this request you agree that Atlantic Dental Care may contact you by phone, text or email about your appointment.
+                    See our <a href="#website-privacy" style={{ color: "var(--green)", fontWeight: 700 }}>website privacy notice</a>.
+                  </p>
+
                   <button type="submit" className="btn-green" disabled={submitting} style={{ width: "100%", fontSize: 15, padding: "1.125rem", opacity: submitting ? 0.7 : 1 }}>
                     {submitting ? "Sending…" : "Request My Appointment →"}
                   </button>
@@ -1683,6 +1735,7 @@ export default function App() {
       </div>
 
       {/* ══ FOOTER ══════════════════════════════════════════ */}
+      <AnalyticsNotice />
       <footer style={{ background: "var(--ink)", padding: "3.5rem 0 2.25rem" }}>
         <div className="container">
           <div className="footer-grid">
@@ -1730,7 +1783,7 @@ export default function App() {
               <p style={{ color: "rgba(255,255,255,0.28)", fontSize: 10, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: "1rem" }}>Office</p>
               <p style={{ color: "rgba(255,255,255,0.42)", fontSize: 13, marginBottom: 4 }}>Mon–Thu: 8:30 AM – 5:30 PM</p>
               <p style={{ color: "rgba(255,255,255,0.22)", fontSize: 13, marginBottom: "1.25rem" }}>Fri–Sun: Closed</p>
-              {[["Disclosure & Nondiscrimination","#disclosure"],["Accessibility Policy","#disclosure"]].map(([label, href]) => (
+              {[["Disclosure & Nondiscrimination","#disclosure"],["Accessibility Policy","#disclosure"],["Website Privacy & Terms","#website-privacy"]].map(([label, href]) => (
                 <a key={label} href={href} style={{ display: "block", color: "rgba(255,255,255,0.32)", fontSize: 12, textDecoration: "none", marginBottom: "0.4rem" }}>{label}</a>
               ))}
               <a href={privacyPdf} target="_blank" rel="noopener noreferrer" download="Notice_of_Privacy_Practices_2026.pdf"

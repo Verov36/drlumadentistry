@@ -25,8 +25,44 @@ export function track(event: string, params: Record<string, string | number | un
   if (typeof window.gtag === "function") window.gtag("event", event, params);
 }
 
+const CONSENT_KEY = "adc-analytics-consent";
+export type AnalyticsChoice = "granted" | "denied" | null;
+
+/** True when a GA4 id is configured, i.e. there is something to ask consent for. */
+export const analyticsConfigured = Boolean(GA_ID);
+
+export function getAnalyticsChoice(): AnalyticsChoice {
+  try {
+    const v = window.localStorage.getItem(CONSENT_KEY);
+    return v === "granted" || v === "denied" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A browser Global Privacy Control signal counts as a "no". */
+export const hasGlobalPrivacyControl = () =>
+  (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
+
+export function setAnalyticsChoice(choice: "granted" | "denied") {
+  try {
+    window.localStorage.setItem(CONSENT_KEY, choice);
+  } catch {
+    /* private mode: the choice lasts for this page view only */
+  }
+  if (choice === "granted") initAnalytics();
+}
+
+let started = false;
+
+/**
+ * Starts Google Analytics, but only after the visitor has accepted it in the
+ * cookie notice (see AnalyticsNotice in App.tsx). Nothing loads before that.
+ */
 export function initAnalytics() {
-  if (!GA_ID || typeof window === "undefined") return;
+  if (!GA_ID || typeof window === "undefined" || started) return;
+  if (getAnalyticsChoice() !== "granted" || hasGlobalPrivacyControl()) return;
+  started = true;
 
   window.dataLayer = window.dataLayer || [];
   window.gtag = function gtag(...args: unknown[]) { window.dataLayer!.push(args); };
