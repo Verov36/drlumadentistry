@@ -53,11 +53,10 @@ try {
   await writeFile(indexPath, template.replace(placeholder, `<div id="root">${appHtml}</div>`));
 
   // ── 404 page ─────────────────────────────────────────────────
-  // Reuse the built stylesheet(s) and fonts; leave out the app script, SEO
+  // Reuse the built stylesheet(s), which also load the fonts; leave out the app script, SEO
   // tags and structured data, which belong to the home page only.
   const stylesheets = [...template.matchAll(/<link rel="stylesheet"[^>]*href="[^"]*\/assets\/[^"]+\.css"[^>]*>/g)].map(m => m[0]);
   if (stylesheets.length === 0) throw new Error("No built stylesheet found in dist/index.html");
-  const fonts = "https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap";
   const notFoundHtml = `<!doctype html>
 <html lang="en">
   <head>
@@ -67,9 +66,6 @@ try {
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#162b50" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="${fonts}" />
     ${stylesheets.join("\n    ")}
   </head>
   <body>
@@ -94,9 +90,6 @@ try {
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#162b50" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="${fonts}" />
     ${stylesheets.join("\n    ")}
     ${skipLinkStyle}
     ${page.head}
